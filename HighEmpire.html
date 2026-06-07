@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <base target="_self">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>High Empire - بوابة التقديمات</title>
+    <meta name="description" content="بوابة التقديمات الرسمية لسيرفر High Empire">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f5f3ff',
+                            100: '#ede9fe',
+                            200: '#ddd6fe',
+                            300: '#c4b5fd',
+                            400: '#a78bfa',
+                            500: '#8b5cf6',
+                            600: '#7c3aed',
+                            700: '#6d28d9',
+                            800: '#5b21b6',
+                            900: '#4c1d95',
+                        },
+                    },
+                    fontFamily: {
+                        'arabic': ['"Noto Sans Arabic"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #4c1d95 0%, #000000 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(0, 0, 0, 0.9) 100%);
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(139, 92, 246, 0.2);
+        }
+        .form-input {
+            transition: all 0.3s ease;
+        }
+        .form-input:focus {
+            border-color: #8b5cf6;
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+        }
+    </style>
+</head>
+<body class="text-white min-h-screen">
+    <header class="gradient-bg border-b border-purple-900">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="flex items-center space-x-4 space-x-reverse mb-4 md:mb-0">
+                    <img src="https://cdn.discordapp.com/attachments/1407510106618335324/1512849487666614363/HE.png?ex=6a263f21&is=6a24eda1&hm=be65f5b9df28a6908a54c951abf4181d8b1e8e78c3de50d5f5143fb1d2f303d8&" 
+                         alt="High Empire Logo" 
+                         class="w-16 h-16 rounded-full border-2 border-purple-600">
+                    <div>
+                        <h1 class="text-3xl font-bold text-purple-300">High Empire</h1>
+                        <p class="text-purple-200">بوابة التقديمات الرسمية</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-4 space-x-reverse">
+                    <div class="text-center">
+                        <p class="text-sm text-purple-300">إجمالي المقدمين</p>
+                        <p id="total-applicants" class="text-2xl font-bold">0</p>
+                    </div>
+                    <button onclick="checkAdminAuth()" class="bg-purple-700 hover:bg-purple-600 text-white px-4 py-2 rounded-lg transition-colors flex items-center gap-2">
+                        <i class="fas fa-lock"></i>لوحة التحكم
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="relative overflow-hidden">
+        <img src="https://cdn.discordapp.com/attachments/1407510106618335324/1512756713311440927/fhdgfdhgfdhgfd.png?ex=6a25e8ba&is=6a24973a&hm=5a5a04443f4a088c427029d9c85410758098e567b1758f56c540d57540dec499&" 
+             alt="High Empire Banner" 
+             class="w-full h-64 md:h-80 object-cover opacity-90">
+        <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
+        <div class="absolute bottom-0 right-0 p-6">
+            <h2 class="text-2xl md:text-3xl font-bold text-white">انضم إلى إمبراطوريتنا</h2>
+            <p class="text-purple-200 mt-2">قدم الآن لتصبح جزءًا من فريق High Empire</p>
+        </div>
+    </section>
+
+    <div id="auth-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50 backdrop-blur-sm">
+        <div class="bg-gradient-to-br from-gray-900 to-black rounded-xl w-full max-w-md border border-purple-700 p-6 shadow-2xl">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold text-purple-300 flex items-center gap-2">
+                    <i class="fas fa-shield-alt"></i> التحقق من الصلاحية
+                </h3>
+                <button onclick="closeAuthModal()" class="text-gray-400 hover:text-white">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-gray-300 mb-2 text-sm">الرمز السري الخاص بالإدارة:</label>
+                    <input type="password" id="auth-password" class="form-input w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white focus:outline-none" placeholder="••••••••" onkeyup="if(event.key === 'Enter') verifyAdmin()">
+                </div>
+                <p id="auth-error" class="text-red-500 text-sm hidden">عذراً، الرمز السري غير صحيح!</p>
+                <button onclick="verifyAdmin()" class="w-full py-3 bg-purple-600 hover:bg-purple-500 rounded-lg font-semibold transition-colors mt-2">
+                    دخول اللوحة
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="admin-panel" class="hidden container mx-auto px-4 py-6 mt-6 bg-purple-900/20 rounded-xl border border-purple-700/50 backdrop-blur-md">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-xl font-bold text-purple-300 flex items-center gap-2">
+                <i class="fas fa-tools"></i> لوحة تحكم الإدارة (مفتوحة بصلاحيتك)
+            </h3>
+            <button onclick="logoutAdmin()" class="bg-red-700 hover:bg-red-600 text-white px-3 py-1.5 rounded-lg text-sm transition-colors">
+                تسجيل الخروج <i class="fas fa-sign-out-alt mr-1"></i>
+            </button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="admin-controls"></div>
+    </div>
+
+    <main class="container mx-auto px-4 py-8">
+        <h2 class="text-2xl font-bold mb-8 text-center text-purple-300">الوظائف المتاحة للتقديم</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="applications-grid"></div>
+    </main>
+
+    <div id="application-modal" class="hidden fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center p-4 z-40">
+        <div class="bg-gradient-to-br from-gray-900 to-black rounded-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto border border-purple-700">
+            <div class="sticky top-0 bg-gray-900 border-b border-purple-700 p-4 flex justify-between items-center">
+                <h3 id="modal-title" class="text-xl font-bold text-purple-300"></h3>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-white">
+                    <i class="fas fa-times text-2xl"></i>
+                </button>
+            </div>
+            <form id="application-form" class="p-6 space-y-4"></form>
+            <div class="p-4 border-t border-purple-700 flex justify-end">
+                <button type="button" onclick="closeModal()" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg ml-2">إلغاء</button>
+                <button type="submit" form="application-form" class="px-4 py-2 bg-purple-600 hover:bg-purple-500 rounded-lg">تقديم الطلب</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="custom-success-alert" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50 backdrop-blur-sm">
+        <div class="bg-gradient-to-br from-gray-900 to-black rounded-2xl w-full max-w-md border border-green-500/50 p-6 text-center shadow-2xl transform scale-95 transition-all">
+            <div class="w-16 h-16 bg-green-500/10 text-green-400 rounded-full flex items-center justify-center mx-auto mb-4 border border-green-500/30">
+                <i class="fas fa-check text-2xl"></i>
+            </div>
+            <h3 class="text-2xl font-bold text-green-400 mb-2">تم تقديم طلبك بنجاح!</h3>
+            <p class="text-gray-300 mb-6 text-base leading-relaxed">شكراً لك، سنقوم بمراجعة طلبك والرد عليك قريباً عبر الديسكورد.</p>
+            <button onclick="closeSuccessAlert()" class="px-8 py-2.5 bg-gradient-to-r from-purple-600 to-purple-800 hover:from-purple-500 hover:to-purple-700 text-white font-semibold rounded-xl shadow-lg transition-all border border-purple-500/30 w-full sm:w-auto">
+                حسناً
+            </button>
+        </div>
+    </div>
+
+    <footer class="gradient-bg border-t border-purple-900 mt-12">
+        <div class="container mx-auto px-4 py-8">
+            <div class="text-center">
+                <p class="text-purple-300">© 2026 High Empire. جميع الحقوق محفوظة.</p>
+                <div class="flex justify-center space-x-4 space-x-reverse mt-4">
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // تكوين الروابط الخاصة بالويب هوك لكل تقديم (ضع روابط الديسكورد الخاصة بك هنا)
+        const WEBHOOKS = {
+            1: "https://discord.com/api/webhooks/1513111092249886832/MbFS-KbwHpgL-6xtH9sQbmC3ce2Qu2PV4aQeQdLtyDXHaTKkR9EGqJtpoWb9w7W507hc",
+            2: "https://discord.com/api/webhooks/1513111092249886832/MbFS-KbwHpgL-6xtH9sQbmC3ce2Qu2PV4aQeQdLtyDXHaTKkR9EGqJtpoWb9w7W507hc",
+            3: "https://discord.com/api/webhooks/1513113163787141120/ZFa-Z8HCQuaR6KKsLsy9cn7i4QXUpopKsdMGYFzNPu0ryT7oSmKh_deW4XSGSBdTul9l",
+            4: "https://discord.com/api/webhooks/1513113094992433254/PC-EbIzJwIrBzuin71BkbI9-pAgGjmVlMEr53uH897xOo8Lipen3soGjy5TTbuibcQFx",
+            5: "https://discord.com/api/webhooks/1513113014901932153/_ySnfAdBmyVPwIP6r995BjSRsXjOK6t99a7nQ3GXtH1VMbXyKdCDHmUNVVt2AaLBPDRV",
+            6: "https://discord.com/api/webhooks/1513112726480883793/mz7yZSUT9TmbyA_bDZx_n0S9mv-1BTAEJWtT-SCubiU7Ti__9vwXTuNryoyrrB6_5Aa2"
+        };
+
+        // الرموز التعبيرية للترجمة في الديسكورد
+        const fieldLabels = {
+            "discord_id": "🆔 آيدي الديسكورد",
+            "name": "👤 الاسم",
+            "age": "🎂 العمر",
+            "experience": "📝 الخبرات",
+            "previous_admin": "👑 هل سبق وكنت إداري؟",
+            "character_name": "🎭 اسم الشخصية",
+            "previous_military": "🪖 هل سبق وكنت عسكري؟",
+            "previous_paramedic": "🩺 هل سبق وكنت مسعف؟",
+            "previous_legal": "⚖️ هل سبق وكنت قاضي أو محامي؟",
+            "platform": "🎥 المنصة",
+            "followers": "📊 عدد المتابعين"
+        };
+
+        // Data Layer
+        const applications = [
+            {
+                id: 1,
+                title: "الإدارة",
+                icon: "fas fa-crown",
+                description: "انضم إلى فريق الإدارة لقيادة السيرفر",
+                status: "open",
+                applicants: 0,
+                formFields: [
+                    { type: "text", name: "discord_id", label: "آيدي الديسكورد (Discord ID):", required: true },
+                    { type: "text", name: "name", label: "الاسم:", required: true },
+                    { type: "number", name: "age", label: "العمر:", required: true },
+                    { type: "textarea", name: "experience", label: "الخبرات:", required: true },
+                    { type: "select", name: "previous_admin", label: "هل سبق وكنت اداري:", options: ["نعم", "لا"], required: true }
+                ]
+            },
+            {
+                id: 2,
+                title: "مبرمج",
+                icon: "fas fa-code",
+                description: "طور واصنع أنظمة مبتكرة للسيرفر",
+                status: "open",
+                applicants: 0,
+                formFields: [
+                    { type: "text", name: "discord_id", label: "آيدي الديسكورد (Discord ID):", required: true },
+                    { type: "text", name: "name", label: "الاسم:", required: true },
+                    { type: "number", name: "age", label: "العمر:", required: true },
+                    { type: "textarea", name: "experience", label: "خبراتك للبرمجة والمشاريع السابقة:", required: true }
+                ]
+            },
+            {
+                id: 3,
+                title: "LSPD",
+                icon: "fas fa-shield-alt",
+                description: "انضم إلى قسم شرطة لوس سانتوس",
+                status: "open",
+                applicants: 0,
+                formFields: [
+                    { type: "text", name: "discord_id", label: "آيدي الديسكورد (Discord ID):", required: true },
+                    { type: "text", name: "name", label: "الاسم الحقيقي:", required: true },
+                    { type: "text", name: "character_name", label: "اسم شخصيتك داخل السيرفر:", required: true },
+                    { type: "number", name: "age", label: "العمر:", required: true },
+                    { type: "textarea", name: "experience", label: "خبراتك العسكرية السابقة:", required: true },
+                    { type: "select", name: "previous_military", label: "هل سبق وكنت عسكري:", options: ["نعم", "لا"], required: true }
+                ]
+            },
+            {
+                id: 4,
+                title: "الإسعاف",
+                icon: "fas fa-ambulance",
+                description: "انضم إلى فريق الإسعاف لإنقاذ الأرواح",
+                status: "open",
+                applicants: 0,
+                formFields: [
+                    { type: "text", name: "discord_id", label: "آيدي الديسكورد (Discord ID):", required: true },
+                    { type: "text", name: "name", label: "الاسم الحقيقي:", required: true },
+                    { type: "text", name: "character_name", label: "اسم شخصيتك داخل السيرفر:", required: true },
+                    { type: "number", name: "age", label: "العمر:", required: true },
+                    { type: "textarea", name: "experience", label: "خبراتك الطبية أو الإسعافية:", required: true },
+                    { type: "select", name: "previous_paramedic", label: "هل سبق وكنت مسعف:", options: ["نعم", "لا"], required: true }
+                ]
+            },
+            {
+                id: 5,
+                title: "العدل",
+                icon: "fas fa-gavel",
+                description: "انضم إلى النظام القضائي للسيرفر",
+                status: "open",
+                applicants: 0,
+                formFields: [
+                    { type: "text", name: "discord_id", label: "آيدي الديسكورد (Discord ID):", required: true },
+                    { type: "text", name: "name", label: "الاسم الحقيقي:", required: true },
+                    { type: "text", name: "character_name", label: "اسم شخصيتك داخل السيرفر:", required: true },
+                    { type: "number", name: "age", label: "العمر:", required: true },
+                    { type: "textarea", name: "experience", label: "القوانين والخبرات الحقوقية:", required: true },
+                    { type: "select", name: "previous_legal", label: "هل سبق وكنت قاضي او محامي:", options: ["نعم", "لا"], required: true }
+                ]
+            },
+            {
+                id: 6,
+                title: "صانع محتوى",
+                icon: "fas fa-video",
+                description: "انشر محتوى إبداعي عن السيرفر",
+                status: "open",
+                applicants: 0,
+                formFields: [
+                    { type: "text", name: "discord_id", label: "آيدي الديسكورد (Discord ID):", required: true },
+                    { type: "text", name: "name", label: "الاسم:", required: true },
+                    { type: "number", name: "age", label: "العمر:", required: true },
+                    { type: "text", name: "platform", label: "منصتك الأساسية (كيك/يوتيوب/تويتش):", required: true },
+                    { type: "number", name: "followers", label: "عدد متابعينك الحالي:", required: true }
+                ]
+            }
+        ];
+
+        // الباسوورد الافتراضي للوحة التحكم
+        const ADMIN_PASSWORD = "HighEmpireAdmin2026";
+        let isAdminAuthenticated = false;
+
+        // Render Functions
+        function renderApplicationCard(app) {
+            const statusColor = app.status === "open" ? "bg-green-600" : "bg-red-600";
+            const statusText = app.status === "open" ? "مفتوح" : "مغلق";
+            const buttonDisabled = app.status === "closed";
+            
+            return `
+                <div class="card-hover bg-gradient-to-br from-gray-900 to-black rounded-xl border border-purple-700 p-6">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex items-center space-x-3 space-x-reverse">
+                            <div class="bg-purple-900/50 p-3 rounded-lg">
+                                <i class="${app.icon} text-2xl text-purple-400"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold text-white">${app.title}</h3>
+                                <span class="text-xs px-2 py-1 ${statusColor} rounded-full">${statusText}</span>
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-sm text-purple-300">المقدمين</p>
+                            <p class="text-2xl font-bold">${app.applicants}</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-300 mb-6">${app.description}</p>
+                    <button onclick="openApplication(${app.id})" 
+                            ${buttonDisabled ? 'disabled' : ''}
+                            class="w-full py-3 ${buttonDisabled ? 'bg-gray-700 cursor-not-allowed' : 'bg-purple-600 hover:bg-purple-500'} rounded-lg font-semibold transition-colors">
+                        ${buttonDisabled ? 'التقديم مغلق' : 'تقديم الآن'}
+                    </button>
+                </div>
+            `;
+        }
+
+        function renderAdminControl(app) {
+            const statusText = app.status === "open" ? "مفتوح" : "مغلق";
+            const toggleText = app.status === "open" ? "إغلاق التقديم" : "فتح التقديم";
+            const toggleColor = app.status === "open" ? "bg-red-600 hover:bg-red-500" : "bg-green-600 hover:bg-green-500";
+            
+            return `
+                <div class="bg-gray-900/50 border border-purple-700 rounded-lg p-4">
+                    <div class="flex justify-between items-center mb-3">
+                        <h4 class="font-bold text-white">${app.title}</h4>
+                        <span class="text-sm px-2 py-1 ${app.status === "open" ? "bg-green-600" : "bg-red-600"} rounded">${statusText}</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <p class="text-sm text-gray-400">عدد المقدمين</p>
+                            <p class="text-xl font-bold">${app.applicants}</p>
+                        </div>
+                        <div class="space-x-2 space-x-reverse">
+                            <button onclick="toggleApplicationStatus(${app.id})" class="px-3 py-1 ${toggleColor} rounded text-sm">
+                                ${toggleText}
+                            </button>
+                            <button onclick="resetApplicants(${app.id})" class="px-3 py-1 bg-yellow-600 hover:bg-yellow-500 rounded text-sm">
+                                إعادة تعيين
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderFormFields(fields) {
+            return fields.map(field => {
+                let inputHtml = "";
+                if (field.type === "text" || field.type === "number") {
+                    inputHtml = `<input type="${field.type}" name="${field.name}" class="form-input w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none" ${field.required ? "required" : ""}>`;
+                } else if (field.type === "textarea") {
+                    inputHtml = `<textarea name="${field.name}" rows="3" class="form-input w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none" ${field.required ? "required" : ""}></textarea>`;
+                } else if (field.type === "select") {
+                    const options = field.options.map(opt => `<option value="${opt}">${opt}</option>`).join("");
+                    inputHtml = `<select name="${field.name}" class="form-input w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none" ${field.required ? "required" : ""}><option value="">اختر...</option>${options}</select>`;
+                }
+                return `<div><label class="block text-gray-300 mb-2">${field.label}</label>${inputHtml}</div>`;
+            }).join("");
+        }
+
+        // Authentication Functions
+        function checkAdminAuth() {
+            if (isAdminAuthenticated) {
+                document.getElementById("admin-panel").classList.toggle("hidden");
+            } else {
+                document.getElementById("auth-modal").classList.remove("hidden");
+                document.getElementById("auth-error").classList.add("hidden");
+                document.getElementById("auth-password").focus();
+            }
+        }
+
+        function closeAuthModal() {
+            document.getElementById("auth-modal").classList.add("hidden");
+            document.getElementById("auth-password").value = "";
+        }
+
+        function verifyAdmin() {
+            const inputPass = document.getElementById("auth-password").value.trim();
+            if (inputPass === ADMIN_PASSWORD) {
+                isAdminAuthenticated = true;
+                sessionStorage.setItem("admin_session", "active");
+                closeAuthModal();
+                document.getElementById("admin-panel").classList.remove("hidden");
+                updateUI();
+            } else {
+                document.getElementById("auth-error").classList.remove("hidden");
+            }
+        }
+
+        function logoutAdmin() {
+            isAdminAuthenticated = false;
+            sessionStorage.removeItem("admin_session");
+            document.getElementById("admin-panel").classList.add("hidden");
+            alert("تم تسجيل الخروج وإغلاق لوحة التحكم بنجاح.");
+        }
+
+        function showSuccessAlert() {
+            document.getElementById("custom-success-alert").classList.remove("hidden");
+        }
+
+        function closeSuccessAlert() {
+            document.getElementById("custom-success-alert").classList.add("hidden");
+        }
+
+        // Send to Discord Webhook
+        function sendToDiscord(appTitle, appId, data) {
+            const webhookUrl = WEBHOOKS[appId];
+            if (!webhookUrl || webhookUrl.startsWith("ضع_رابط")) {
+                console.log("الويب هوك الخاص بهذا القسم لم يتم إعداده بعد.");
+                return;
+            }
+
+            // بناء الحقول لعرضها داخل الـ Embed
+            const fields = [];
+            for (const key in data) {
+                const label = fieldLabels[key] || key;
+                fields.push({
+                    name: label,
+                    value: data[key].toString() || "لا يوجد إجابة",
+                    inline: false
+                });
+            }
+
+            const payload = {
+                username: "High Empire Applications",
+                avatar_url: "https://cdn.discordapp.com/attachments/1407510106618335324/1512849487666614363/HE.png",
+                embeds: [{
+                    title: `📩 طلب تقديم جديد لقسم: ${appTitle}`,
+                    description: `تم إرسال نموذج تقديم جديد عبر الموقع الرسمي لـ **High Empire**.`,
+                    color: 9125878, // لون بنفسجي متناسق مع السيرفر
+                    fields: fields,
+                    timestamp: new Date().toISOString(),
+                    footer: {
+                        text: "بوابة تقديمات High Empire الرسمية",
+                        icon_url: "https://cdn.discordapp.com/attachments/1407510106618335324/1512849487666614363/HE.png"
+                    }
+                }]
+            };
+
+            fetch(webhookUrl, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            })
+            .then(res => console.log("تم إرسال البيانات للديسكورد بنجاح!"))
+            .catch(err => console.error("فشل إرسال البيانات إلى الديسكورد:", err));
+        }
+
+        // Application Functions
+        function openApplication(appId) {
+            const app = applications.find(a => a.id === appId);
+            if (!app || app.status === "closed") return;
+            
+            document.getElementById("modal-title").textContent = `تقديم ${app.title}`;
+            document.getElementById("application-form").innerHTML = renderFormFields(app.formFields);
+            document.getElementById("application-form").dataset.appId = appId;
+            document.getElementById("application-modal").classList.remove("hidden");
+        }
+
+        function closeModal() {
+            document.getElementById("application-modal").classList.add("hidden");
+            document.getElementById("application-form").reset();
+        }
+
+        function submitApplication(event) {
+            event.preventDefault();
+            const appId = parseInt(event.target.dataset.appId);
+            const app = applications.find(a => a.id === appId);
+            
+            if (!app || app.status === "closed") {
+                alert("هذا التقديم مغلق حالياً");
+                return;
+            }
+            
+            const formData = new FormData(event.target);
+            const data = Object.fromEntries(formData);
+            
+            // إرسال البيانات للويب هوك المخصص لهذا القسم تلقائياً
+            sendToDiscord(app.title, appId, data);
+            
+            app.applicants++;
+            updateUI();
+            closeModal();
+            showSuccessAlert();
+        }
+
+        // Admin Actions
+        function toggleApplicationStatus(appId) {
+            if (!isAdminAuthenticated) return;
+            const app = applications.find(a => a.id === appId);
+            if (app) {
+                app.status = app.status === "open" ? "closed" : "open";
+                updateUI();
+            }
+        }
+
+        function resetApplicants(appId) {
+            if (!isAdminAuthenticated) return;
+            const app = applications.find(a => a.id === appId);
+            if (app) {
+                app.applicants = 0;
+                updateUI();
+            }
+        }
+
+        // Update UI
+        function updateUI() {
+            document.getElementById("applications-grid").innerHTML = applications.map(renderApplicationCard).join("");
+            if (isAdminAuthenticated) {
+                document.getElementById("admin-controls").innerHTML = applications.map(renderAdminControl).join("");
+            }
+            const total = applications.reduce((sum, app) => sum + app.applicants, 0);
+            document.getElementById("total-applicants").textContent = total;
+            localStorage.setItem("highEmpireApplications", JSON.stringify(applications));
+        }
+
+        // Initialize
+        function init() {
+            const saved = localStorage.getItem("highEmpireApplications");
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                parsed.forEach(savedApp => {
+                    const app = applications.find(a => a.id === savedApp.id);
+                    if (app) {
+                        app.status = savedApp.status;
+                        app.applicants = savedApp.applicants;
+                    }
+                });
+            }
+            if (sessionStorage.getItem("admin_session") === "active") {
+                isAdminAuthenticated = true;
+                document.getElementById("admin-panel").classList.remove("hidden");
+            }
+            document.getElementById("application-form").addEventListener("submit", submitApplication);
+            updateUI();
+        }
+
+        init();
+    </script>
+</body>
+</html>
